@@ -250,7 +250,7 @@ class UrwidImageCanvas(urwid.Canvas):
         # On the last row of the screen, urwid inserts the second to the last
         # character after writing the last (though placed before it i.e inserted),
         # thereby messing up an escape sequence occurring at the end.
-        # See `urwid.raw_display.Screen._last_row()`.
+        # See `urwid.display.raw.Screen._last_row()`.
         # Any line of the image could potentially be the last on the screen as a result
         # of trimming.
         self._ti_lines = [line + b"\0\0" for line in render.encode().split(b"\n")]
@@ -491,7 +491,7 @@ class UrwidImageCanvas(urwid.Canvas):
         return new_pad_side1, trim_image_side1, trim_image_side2, new_pad_side2
 
 
-class UrwidImageScreen(urwid.raw_display.Screen):
+class UrwidImageScreen(urwid.display.raw.Screen):
     """A screen that supports drawing images.
 
     It monitors images of some :ref:`graphics-based <graphics-based>` render styles
