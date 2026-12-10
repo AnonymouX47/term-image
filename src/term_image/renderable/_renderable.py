@@ -41,7 +41,7 @@ else:
 
 T = TypeVar("T")
 RenderableMetaT = TypeVar("RenderableMetaT", bound="RenderableMeta")
-OptionalPaddingT = TypeVar("OptionalPaddingT", bound="Padding | None")
+OptionalPaddingT = TypeVar("OptionalPaddingT", bound=Padding | None)
 
 NO_PADDING = ExactPadding()
 

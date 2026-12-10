@@ -1185,10 +1185,7 @@ class RenderArgs(RenderArgsData):
         *namespaces: ArgsNamespace,
         **fields: Any,
     ) -> RenderArgs:
-        """update(namespace, /, *namespaces) -> RenderArgs
-        update(render_cls, /, **fields) -> RenderArgs
-
-        Replaces or updates render argument namespaces.
+        """Replaces or updates render argument namespaces.
 
         Args:
             namespace (ArgsNamespace): Prepended to *namespaces*.
