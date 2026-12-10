@@ -23,7 +23,8 @@ __all__ = (
     "UnknownDataFieldError",
 )
 
-from collections.abc import Iterator, Mapping, Sequence
+import sys
+from collections.abc import Iterator, Mapping
 from inspect import Parameter, signature
 from types import MappingProxyType
 
@@ -42,6 +43,13 @@ from typing_extensions import (
 from .. import geometry
 from ..utils import arg_type_error
 from ._exceptions import RenderableError
+
+if sys.version_info >= (3, 14):
+    from annotationlib import (
+        Format,
+        call_annotate_function,
+        get_annotate_from_class_namespace,
+    )
 
 # Type Variables, Aliases, etc =================================================
 
@@ -159,7 +167,7 @@ class ArgsDataNamespaceMeta(type):
                 raise RenderArgsDataError("Multiple base classes")
 
             base = bases[0]
-            fields: Sequence[str] = namespace.get("__annotations__", ())
+            fields = get_annotations_from_class_namespace(namespace)
 
             if base._FIELDS:
                 if fields:
@@ -273,7 +281,7 @@ class ArgsNamespaceMeta(ArgsDataNamespaceMeta):
             try:
                 defaults = {
                     name: namespace[name]
-                    for name in namespace.get("__annotations__", ())
+                    for name in get_annotations_from_class_namespace(namespace)
                 }
             except KeyError as e:
                 raise RenderArgsError(
@@ -1382,6 +1390,26 @@ class RenderData(RenderArgsData):
                 self.finalized = True
 
 
+# Functions ====================================================================
+
+
+def get_annotations_from_class_namespace(
+    namespace: Mapping[str, Any],
+) -> Mapping[str, Any]:
+    """Retrieves the annotations of a class given its namespace."""
+    if "__annotations__" in namespace:
+        # Python < 3.14, or `from __future__ import annotations`
+        annotations: Mapping[str, Any] = namespace["__annotations__"]
+        return annotations
+    elif sys.version_info >= (3, 14) and (
+        annotate := get_annotate_from_class_namespace(namespace)
+    ):
+        return call_annotate_function(annotate, Format.STRING)
+    else:
+        return EMPTY_MAPPING
+
+
 # Variables ====================================================================
 
 BASE_RENDER_ARGS = RenderArgs.__new__(RenderArgs, None)  # type: ignore[arg-type]
+EMPTY_MAPPING: Mapping[str, Any] = MappingProxyType({})

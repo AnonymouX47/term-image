@@ -76,6 +76,10 @@ class ClassInstanceMethod(classmethod):  # type: ignore[type-arg]
     """
 
     @no_type_check  # This definition is to be removed soon
+    def __new__(cls, f_owner, f_instance=None):
+        return super().__new__(cls, f_owner)
+
+    @no_type_check  # This definition is to be removed soon
     def __init__(self, f_owner, f_instance=None):
         super().__init__(f_owner)
         self.f_owner = f_owner
