@@ -6,22 +6,23 @@ version: 2
 
 # Set the version of Python and other tools you might need
 build:
-  os: ubuntu-20.04
+  os: ubuntu-lts-latest
   tools:
-    python: "3.13"
+    python: latest
 
 # Build documentation in the docs/ directory with Sphinx
 sphinx:
-   configuration: docs/source/conf.py
-   fail_on_warning: true
+  configuration: docs/source/conf.py
+  fail_on_warning: true
 
 formats:
-   - htmlzip
+  - htmlzip
 
 # Optionally declare the Python requirements required to build your docs
 python:
-   install:
-   # For `autodoc`
-   - method: pip
-     path: .
-   - requirements: docs/requirements.txt
+  install:
+    - method: uv
+      command: sync
+      extras: all
+      groups:
+        - docs
