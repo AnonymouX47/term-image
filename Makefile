@@ -48,19 +48,19 @@ py_files := src/ docs/source/conf.py tests/
 
 ## Code Checks
 
-check-code: lint type check-format check-imports
-
-lint:
-	flake8 $(py_files) && echo
-
-type:
-	mypy && echo
+check-code: check-format check-imports check-lint check-type
 
 check-format:
 	black --check --diff --color $(py_files) && echo
 
 check-imports:
 	isort --check --diff --color $(py_files) && echo
+
+check-lint:
+	flake8 $(py_files) && echo
+
+check-type:
+	mypy && echo
 
 ## Code Corrections
 
