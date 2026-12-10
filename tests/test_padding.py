@@ -237,7 +237,12 @@ class TestAlignedPadding:
 
         @pytest.mark.parametrize(
             "relative,absolute",
-            zip((0, -1, -78, -79, -80, -100), (80, 79, 2, 1, 1, 1)),
+            tuple(
+                zip(
+                    (0, -1, -78, -79, -80, -100),
+                    (80, 79, 2, 1, 1, 1),
+                )
+            ),
         )
         def test_relative_width(self, relative, absolute):
             padding = AlignedPadding(relative, 1).resolve(self.terminal_size)
@@ -245,7 +250,12 @@ class TestAlignedPadding:
 
         @pytest.mark.parametrize(
             "relative,absolute",
-            zip((0, -1, -28, -29, -30, -100), (30, 29, 2, 1, 1, 1)),
+            tuple(
+                zip(
+                    (0, -1, -28, -29, -30, -100),
+                    (30, 29, 2, 1, 1, 1),
+                )
+            ),
         )
         def test_relative_height(self, relative, absolute):
             padding = AlignedPadding(1, relative).resolve(self.terminal_size)
@@ -253,9 +263,17 @@ class TestAlignedPadding:
 
         @pytest.mark.parametrize(
             "relative,absolute",
-            zip(
-                zip((0, -1, -78, -79, -80, -100), (0, -1, -28, -29, -30, -100)),
-                zip((80, 79, 2, 1, 1, 1), (30, 29, 2, 1, 1, 1)),
+            tuple(
+                zip(
+                    zip(
+                        (0, -1, -78, -79, -80, -100),
+                        (0, -1, -28, -29, -30, -100),
+                    ),
+                    zip(
+                        (80, 79, 2, 1, 1, 1),
+                        (30, 29, 2, 1, 1, 1),
+                    ),
+                )
             ),
         )
         def test_relative_both(self, relative, absolute):
