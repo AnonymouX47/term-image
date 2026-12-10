@@ -19,7 +19,6 @@ __all__ = (
     "set_cell_ratio",
     "set_query_timeout",
 )
-__author__ = "Toluwaleke Ogundipe"
 
 from enum import Enum, auto
 from operator import truediv
@@ -29,13 +28,6 @@ from typing_extensions import ClassVar, Final
 from . import utils
 from .exceptions import TermImageError
 from .utils import arg_value_error_range, get_cell_size
-
-version_info = (0, 8, 0, "dev")
-
-# Follows https://semver.org/spec/v2.0.0.html
-__version__ = ".".join(map(str, version_info[:3]))
-if version_info[3:]:  # pragma: no cover
-    __version__ += "-" + ".".join(map(str, version_info[3:]))
 
 DEFAULT_QUERY_TIMEOUT: Final[float] = utils._query_timeout
 """Default timeout for :ref:`terminal-queries`

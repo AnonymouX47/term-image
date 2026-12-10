@@ -3,11 +3,13 @@
 # For the full list of configuration options, see the documentation:
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
 
+import importlib
+
 from sphinx.ext.autodoc import DecoratorDocumenter, FunctionDocumenter
 from sphinx_toolbox.collapse import CollapseNode
 from sphinxcontrib import prettyspecialmethods
 
-from term_image import __version__, utils
+from term_image import utils
 from term_image.image.common import ImageMeta
 from term_image.image.iterm2 import ITerm2ImageMeta
 
@@ -22,7 +24,7 @@ from term_image.image.iterm2 import ITerm2ImageMeta
 project = "Term-Image"
 copyright = "2022, Toluwaleke Ogundipe"
 author = "Toluwaleke Ogundipe"
-release = __version__
+release = importlib.metadata.version("term-image")
 
 # -- General configuration ---------------------------------------------------
 extensions = [

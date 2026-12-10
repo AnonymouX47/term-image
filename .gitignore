@@ -10,6 +10,9 @@
 # Python module cache
 __pycache__/
 
+# Python virtual environment
+.venv/
+
 # Distribution/Packaging
 build/
 develop-eggs/

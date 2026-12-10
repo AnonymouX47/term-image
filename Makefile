@@ -3,39 +3,41 @@
 _: check test
 
 
-# Development Environment Setup
+# Development Environment Setup/Update
 
-pip:  # Upgrade pip
-	python -m pip install --upgrade pip
+# # Install/Update Package and Dependencies
 
-# # [Un]Install Package
+sync:
+	uv sync --locked --all-extras --no-default-groups
 
-install: pip  # Install package
-	python -m pip install .
+sync-all:
+	uv sync --locked --all-extras --all-groups
 
-install-dev: pip  # Install package in develop/editable mode
-	python -m pip install -e .
+sync-all-upgrade:
+	uv sync --all-extras --all-groups --upgrade
 
-uninstall: pip  # Uninstall package
-	python -m pip uninstall --yes term-image
+sync-dev:
+	uv sync --locked --all-extras --no-default-groups --group=dev
 
-# # Install Dev/Doc Dependencies
+sync-docs:
+	uv sync --locked --all-extras --no-default-groups --group=docs
 
-req: pip  # Install dev dependencies
-	python -m pip install --upgrade -r requirements.txt
+sync-format:
+	uv sync --locked --all-extras --no-default-groups --group=format
 
-req-doc: pip  # Install doc dependencies
-	python -m pip install --upgrade -r docs/requirements.txt
+sync-lint:
+	uv sync --locked --all-extras --no-default-groups --group=lint
 
-req-all: req req-doc
+sync-test:
+	uv sync --locked --all-extras --no-default-groups --group=test
 
-# # Install Dev/Doc Dependencies and Package
+sync-type:
+	uv sync --locked --all-extras --no-default-groups --group=type
 
-dev: req install-dev
+# # Uninstall Package
 
-dev-doc: req-doc install-dev
-
-dev-all: req-all install-dev
+uninstall:
+	uv pip uninstall term-image
 
 
 # Pre-commit Checks and Corrections
@@ -134,9 +136,8 @@ clean-docs:
 
 # Packaging
 
-build: pip
-	python -m pip install --upgrade build
-	python -m build
+build:
+	uv build
 
 clean:
 	rm -rf build dist
