@@ -10,6 +10,8 @@ dev = [
     {include-group = "type"},
 ]
 docs = [
+    # XXX: When updating this group, remember to update the `documentation`
+    # group patterns in `.github/dependabot.yml`, if needed.
     "furo",
     "sphinx",
     "sphinx-toolbox",
