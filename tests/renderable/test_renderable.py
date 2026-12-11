@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import atexit
 import io
+import os
+import select
 import sys
+import threading
 from contextlib import contextmanager
 from tempfile import TemporaryFile
 from types import MappingProxyType, SimpleNamespace
@@ -212,16 +215,32 @@ def capture_stdout():
 @contextmanager
 def capture_stdout_pty():
     def write(string):
-        type(slave).write(slave, string)
+        slave_write(string)
         buffer.write(string)
 
-    master, slave = (open(fd, mode) for fd, mode in zip(pty.openpty(), "rw"))
+    def drain_master():
+        master_fd = master.fileno()
+        while not stop_event.is_set():
+            if select.select([master_fd], [], [], 0.05)[0]:
+                os.read(master_fd, 4096)
+
     buffer = io.StringIO()
+    master, slave = (open(fd, mode) for fd, mode in zip(pty.openpty(), "rw"))
+
+    slave_write = slave.write
     slave.write = write
     sys.stdout = slave
 
+    stop_event = threading.Event()
+    master_thread = threading.Thread(target=drain_master)
+
     with master, slave:
-        yield master, buffer
+        master_thread.start()
+        try:
+            yield master, buffer
+        finally:
+            stop_event.set()
+            master_thread.join()
 
 
 def anim_n_eol(render_height, padded_height, frame_count, loops):
