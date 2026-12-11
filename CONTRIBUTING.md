@@ -2,7 +2,7 @@
 
 First off, thanks for taking the time to contribute! 💓
 
-All types of contributions are encouraged and valued. See the [Table of Contents](#table-of-contents) for different ways to help and details about how this project handles them. Please make sure to read the relevant section before making your contribution. It will make it a lot easier for us maintainers and smooth out the experience for all involved. The community looks forward to your contributions. 
+All types of contributions are encouraged and valued. See the [Table of Contents](#table-of-contents) for different ways to help and details about how this project handles them. Please make sure to read the relevant section before making your contribution. It will make it a lot easier for us maintainers and smooth out the experience for all involved. The community looks forward to your contributions.
 
 > And if you like the project, but just don't have time to contribute, that's fine. There are other easy ways to support the project and show your appreciation, which we would also be very happy about:
 > - Star the project
@@ -228,47 +228,31 @@ For a more detailed explanation with examples see the guide at https://cbea.ms/g
 
 ### Requirements
 
-- [Python](https://www.python.org/) >= 3.9
-- [Pip](https://pip.pypa.io/en/stable/installation/)
-- A new virtual environment
-  - This is to ensure all contributors can always be on the same page as far as dependency versions are concerned.
+- [uv](https://docs.astral.sh/uv/)
 
 ### Steps
 
 **0.** Fork [this repository](https://github.com/AnonymouX47/term-image) and clone your fork.
 
-**1.** Install/upgrade the required dependencies for core development:
+**1.** Install/upgrade the required dependencies for development:
 
 ```shell
-make req
+make sync-all
 ```
+
 OR
-```shell
-pip install --upgrade -r requirements.txt
-```
-
-**2.** Install the package in *develop*/*editable* mode:
 
 ```shell
-make install-dev
+uv sync --locked --all-extras --all-groups
 ```
-OR
-```shell
-pip install -e .
-```
-This way, the package is always available within the virtual environment.
 
-**NOTE:** This is required to build the docs and to run tests.
+If needed, the command above also does all or some of the following:
 
-**3.** Install the required dependencies for building the documentation:
+- installs Python
+- creates a virtual environment
+- installs the package in *editable* mode
 
-```shell
-make req-doc
-```
-OR
-```shell
-pip install --upgrade -r docs/requirements.txt
-```
+**2.** Activate the virtual environment created/managed by uv (at `.venv` by default).
 
 
 ## Pre-commit Checks and Corrections
@@ -294,22 +278,12 @@ make check-code
 
 If you don't have the `make` utility, see the separate steps below.
 
-#### Code Linting Check
-
-```shell
-make lint
-```
-OR
-
-```shell
-flake8 .
-```
-
 #### Code Formatting Check
 
 ```shell
 make check-format
 ```
+
 OR
 
 ```shell
@@ -321,10 +295,35 @@ black --check --diff --color .
 ```shell
 make check-imports
 ```
+
 OR
 
 ```shell
 isort --check --diff --color .
+```
+
+#### Code Linting Check
+
+```shell
+make check-lint
+```
+
+OR
+
+```shell
+flake8 .
+```
+
+#### Type Check
+
+```shell
+make check-type
+```
+
+OR
+
+```shell
+mypy
 ```
 
 
@@ -332,15 +331,12 @@ isort --check --diff --color .
 
 The following steps correct errors reported by [Code Checks](#code-checks) and modify source files.
 
-#### Code Linting Correction
-
-At times, the other correction steps might take care of linting errors. Otherwise, they have to be corrected **manually**.
-
 #### Code Formatting Correction
 
 ```shell
 make format
 ```
+
 OR
 
 ```shell
@@ -352,11 +348,20 @@ black .
 ```shell
 make imports
 ```
+
 OR
 
 ```shell
 isort .
 ```
+
+#### Code Linting Correction
+
+At times, the other correction steps might take care of linting errors. Otherwise, they have to be corrected **manually**.
+
+#### Type Correction
+
+These have to be corrected **manually**.
 
 
 ### Documentation Checks
@@ -382,10 +387,11 @@ See the [Makefile](/Makefile) for the complete (and always up-to-date) list of t
 ```shell
 make test-all
 ```
+
 OR
 
 ```shell
-pytest -v tests
+pytest tests
 ```
 
 ### Run non-URL-related tests
@@ -401,10 +407,11 @@ make test
 ```shell
 make test-url
 ```
+
 OR
 
 ```shell
-pytest -v tests/test_image/test_url.py
+pytest tests/test_image/test_url.py
 ```
 
 ### Run render-style-specific tests
@@ -412,12 +419,14 @@ pytest -v tests/test_image/test_url.py
 ```shell
 make test-<style>
 ```
+
 OR
 
 ```shell
-pytest -v tests/test_image/test_<style>.py
+pytest tests/test_image/test_<style>.py
 ```
-Where *<style>* is the name of the render style, in **lowercase** e.g *iterm2*, *kitty*.
+
+where *<style>* is the name of the render style, in **lowercase** e.g *iterm2*, *kitty*.
 
 ### Run tests for all text-based render styles
 
@@ -436,11 +445,6 @@ make test-graphics
 
 ```shell
 make docs
-```
-OR
-
-```shell
-cd docs; make html; cd ..
 ```
 
 
