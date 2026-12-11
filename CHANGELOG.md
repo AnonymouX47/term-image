@@ -1,11 +1,14 @@
 # Changelog
+
 All notable changes to this project will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
 ### Added
+
 - `term_image.geometry` submodule ([#96]).
   - `Size`.
   - `RawSize` ([5537037]).
@@ -15,24 +18,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `RenderIterator`, etc.
 - `term_image.padding` submodule ([#97]).
   - `Padding`, `AlignedPadding`, `ExactPadding`, etc.
-- Static Typing & Type Checking Support ([#100]).
+- Static typing & type checking ([#100]).
 - `TermImageUserWarning` warning sub-category ([d710a9e]).
 - `term_image.color` submodule ([#106]).
   - `Color`.
+- Support for Python 3.14 and 3.15 ([#198]).
 
 ### Changed
+
 - `term_image.utils.get_cell_size()` now returns `term_image.geometry.Size` instances in place of tuples ([#96]).
 - `TermImageWarning` now inherits from `Warning` instead of `UserWarning` ([d710a9e]).
+- Switched to `uv` for package management and `uv_build` for build backend ([#198]).
+- Removed all dependency upper bounds ([#198]).
+- Raised dependency lower bounds ([#198]).
+  - Now requires Pillow>=11.
+  - Now requires requests>=2.33.
+  - Now requires typing\_extensions>=4.14.
+  - Now requires urwid>=2.4.1 (optional).
 
 ### Removed
-- Support for Python 3.7. ([594d451])
+
+- Support for Python 3.7. ([594d451]).
 - Runtime argument type validation ([b790f0e] in [#100]).
-- Support for Python 3.8. ([2909659])
+- Support for Python 3.8. ([2909659]).
+- Support for Python 3.9 and 3.10. ([#198]).
 
 [#96]: https://github.com/AnonymouX47/term-image/pull/96
 [#97]: https://github.com/AnonymouX47/term-image/pull/97
 [#100]: https://github.com/AnonymouX47/term-image/pull/100
 [#106]: https://github.com/AnonymouX47/term-image/pull/106
+[#198]: https://github.com/AnonymouX47/term-image/pull/198
 [497d9b7]: https://github.com/AnonymouX47/term-image/commit/497d9b70dd74605e6589b81bea2fcac22efc684b
 [d296a31]: https://github.com/AnonymouX47/term-image/commit/d296a3110882449f6717959400abbc5fa1bd0891
 [5537037]: https://github.com/AnonymouX47/term-image/commit/5537037a10b1da7ae8467cefaf99dc7959ceb7bc
