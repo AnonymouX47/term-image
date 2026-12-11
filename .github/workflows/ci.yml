@@ -41,7 +41,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up uv and Python (${{ needs.python-versions.outputs.latest }})
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           activate-environment: true
 
@@ -68,7 +68,7 @@ jobs:
 
       # flake8 parses with the running interpreter, so use the oldest supported version
       - name: Set up uv and Python (${{ needs.python-versions.outputs.minimum }})
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ needs.python-versions.outputs.minimum }}
           activate-environment: true
@@ -99,7 +99,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up uv and Python (${{ matrix.python-version }})
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
           activate-environment: true
@@ -144,7 +144,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up uv and Python (${{ matrix.python-version }})
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
           activate-environment: true
@@ -194,7 +194,7 @@ jobs:
 
       - name: Publish coverage data  # on push: to data branch, on pull_request: to comment
         id: coverage_publish
-        uses: py-cov-action/python-coverage-comment-action@5d8df5979747514c914e1c5a12335a7cf9a2745f # v4.1
+        uses: py-cov-action/python-coverage-comment-action@281cb0dcb5b15d4773037d51873558fddc5a7df8 # v4.7
         with:
           GITHUB_TOKEN: ${{ github.token }}
           MERGE_COVERAGE_FILES: true
@@ -221,7 +221,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up uv and Python (${{ needs.python-versions.outputs.latest }})
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           activate-environment: true
 
