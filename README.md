@@ -12,7 +12,7 @@
 
 <p>
    &#128214; <a href='https://term-image.readthedocs.io'>Docs</a>
-    &#9553; 
+    &#9553;
    &#127979; <a href='https://term-image.readthedocs.io/en/stable/start/tutorial.html'>Tutorial</a>
 </p>
 
@@ -26,11 +26,8 @@
    <a href='https://pypi.org/project/term-image/'>
       <img src='https://img.shields.io/pypi/pyversions/term-image.svg'>
    </a>
-   <a href='https://github.com/psf/black'>
-      <img src='https://img.shields.io/badge/code%20style-black-000000.svg'>
-   </a>
    <a href='https://github.com/AnonymouX47/term-image/actions/workflows/test.yml'>
-      <img src='https://github.com/AnonymouX47/term-image/actions/workflows/test.yml/badge.svg'>
+      <img src='https://github.com/AnonymouX47/term-image/actions/workflows/ci.yml/badge.svg'>
    </a>
    <a href='https://htmlpreview.github.io/?https://github.com/AnonymouX47/term-image/blob/python-coverage-comment-action-data/htmlcov/index.html'>
       <img src='https://raw.githubusercontent.com/AnonymouX47/term-image/python-coverage-comment-action-data/badge.svg'>
@@ -38,9 +35,8 @@
    <a href='https://term-image.readthedocs.io'>
       <img src='https://readthedocs.org/projects/term-image/badge/?version=latest' alt='Documentation Status' />
    </a>
-   <img src="https://img.shields.io/github/last-commit/AnonymouX47/term-image">
-   <a href="https://twitter.com/intent/tweet?text=Display%20images%20in%20the%20terminal%20with%20Python&url=https://github.com/AnonymouX47/term-image&hashtags=developers,images,terminal,python">
-      <img src="https://img.shields.io/twitter/url/http/shields.io.svg?style=social">
+   <a href='https://github.com/AnonymouX47/term-image/commits/main/'>
+      <img src="https://img.shields.io/github/last-commit/AnonymouX47/term-image">
    </a>
 </p>
 
@@ -61,17 +57,13 @@
 - [Sponsor This Project](#sponsor-this-project)
 
 
-> ### ⚠️ NOTICE!!! ⚠️
-> The image viewer (CLI and TUI) has been moved to [termvisage].
-
-
 ## Installation
 
 ### Requirements
 - Operating System: Unix / Linux / Mac OS X / Windows (limited support, see the [FAQs](https://term-image.readthedocs.io/en/stable/faqs.html))
-- [Python](https://www.python.org/) >= 3.9
+- [Python](https://www.python.org/) >= 3.11
 - A terminal emulator with **any** of the following:
-  
+
   - support for the [Kitty graphics protocol](https://sw.kovidgoyal.net/kitty/graphics-protocol/).
   - support for the [iTerm2 inline image protocol](https://iterm2.com/documentation-images.html).
   - full Unicode support and direct-color (truecolor) support
@@ -131,14 +123,14 @@ Check out this [image viewer][termvisage] based on this library.
 1. Initialize with a file path:
    ```python
    from term_image.image import from_file
-   
+
    image = from_file("path/to/image.png")
    ```
 
 2. Initialize with a URL:
    ```python
    from term_image.image import from_url
-   
+
    image = from_url("https://www.example.com/image.png")
    ```
 
@@ -146,7 +138,7 @@ Check out this [image viewer][termvisage] based on this library.
    ```python
    from PIL import Image
    from term_image.image import AutoImage
-   
+
    img = Image.open("path/to/image.png")
    image = AutoImage(img)
    ```
@@ -226,7 +218,6 @@ This project started as [img](https://github.com/lainq/img) by Pranav Baburaj (b
    <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style="height: 60px !important;width: 217px !important;" >
 </a>
 
-Any amount will go a long way in aiding the progress and development of this project.
 Thank you! 💓
 
 
