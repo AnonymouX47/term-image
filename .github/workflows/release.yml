@@ -1,0 +1,133 @@
+name: release
+
+# Triggered by pushing a version tag.
+#
+# NOTE: The tag's annotation, if present, is used in the GitHub release:
+#
+# - the subject is the release title.
+# - the body is the "Highlights" section of the release notes.
+#
+# e.g.
+#
+# git tag -s vX.Y.Z -m "<title>" -m "<highlights>"
+on:
+  push:
+    tags:
+      - "v*"
+
+# Never cancel a release.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+  queue: max
+
+permissions:
+  contents: read  # Checkout the repository
+
+jobs:
+
+  ci:
+
+    # If successful, the `build` job therein uploads the distribution artifacts
+    name: Final checks before release
+    uses: ./.github/workflows/ci.yml
+
+  dependency-bounds:
+
+    name: Checks dependency bounds before release
+    uses: ./.github/workflows/dependency_bounds.yml
+
+  python-versions:
+
+    name: Check that all supported Python versions are listed in the project metadata
+    uses: ./.github/workflows/python_versions.yml
+    with:
+      check: true
+
+  prepare:
+
+    needs: [ci, dependency-bounds, python-versions]
+
+    name: Check the release and prepare its notes
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Make sure the tag has its annotation, not just its commit
+      - name: Fetch the tag
+        run: git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+
+      - name: Download the distributions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+
+      - name: Check the release and write its notes
+        run: .github/scripts/prepare_release.py "$GITHUB_REF_NAME"
+
+      - name: Upload the release notes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-notes
+          path: release/
+          if-no-files-found: error
+
+  pypi:
+
+    needs: prepare
+
+    name: Publish to PyPI
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write  # Trusted publishing
+
+    steps:
+      - name: Download the distributions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  github:
+
+    needs: [prepare, pypi]
+
+    name: Create the GitHub release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # Create the release and upload its assets
+
+    steps:
+      - name: Download the distributions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+
+      - name: Download the release notes
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-notes
+          path: release
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        # The regex follows SemVer 2.0 and is simplified to this repo's use.
+        # We've checked that the tag version is valid SemVer in `jobs.prepare`.
+        run: |
+          flags=()
+          if [[ "${GITHUB_REF_NAME#v}" =~ -(alpha|beta|rc|dev)(\.[0-9]+)?$ ]]; then
+            flags+=(--prerelease)
+          fi
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag \
+            --title "$(cat release/title.txt)" --notes-file release/notes.md "${flags[@]}"

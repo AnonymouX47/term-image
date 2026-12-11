@@ -1,0 +1,8 @@
+rules:
+  # actionlint does not support `$/` yet, and using it (with an ignore) disables
+  # actionlint's cross-workflow checks, such as input/output names.
+  self-repository:
+    ignore:
+      - ci.yml
+      - dependency_bounds.yml
+      - release.yml

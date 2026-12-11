@@ -1,0 +1,80 @@
+name: dependency-bounds
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: "0 6 * * 1"  # Mondays, 06:00 UTC
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: dependency_bounds-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read  # Checkout the repository
+
+env:
+  UV_MANAGED_PYTHON: 1
+
+jobs:
+
+  python-versions:
+
+    name: Determine supported Python versions
+    uses: ./.github/workflows/python_versions.yml
+
+  lowest:
+
+    needs: python-versions
+
+    name: Test with minimum Python and dependency versions
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv and Python (${{ needs.python-versions.outputs.minimum }})
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: ${{ needs.python-versions.outputs.minimum }}
+          activate-environment: true
+
+      - name: Install the package, core dependencies and extras (lowest direct versions)
+        run: uv pip install --resolution lowest-direct -e ".[all]"
+
+      - name: Install the test dependencies
+        run: uv pip install --group test
+
+      - name: Test with pytest
+        run: make test-all
+
+  latest:
+
+    needs: python-versions
+
+    # Catches breakage from new upstream releases; a failure here is not
+    # necessarily caused by the change being tested.
+    name: Test with latest Python and dependency versions
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv and Python (${{ needs.python-versions.outputs.latest }})
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          activate-environment: true
+
+      - name: Install the package and dependencies (latest versions)
+        run: make sync-all-upgrade
+
+      - name: Test with pytest
+        run: make test-all

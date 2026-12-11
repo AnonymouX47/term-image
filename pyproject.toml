@@ -87,6 +87,7 @@ classifiers = [
 
 [project.optional-dependencies]
 urwid = ["urwid>=2.4.1"]
+all = ["term-image[urwid]"]
 
 [project.urls]
 Homepage = "https://github.com/AnonymouX47/term-image"
@@ -119,7 +120,7 @@ profile = "black"
 combine_as_imports = true
 
 [tool.mypy]
-files = ["src/term_image"]
+files = ["src/term_image", ".github/scripts"]
 implicit_reexport = false
 show_column_numbers = true
 strict = true

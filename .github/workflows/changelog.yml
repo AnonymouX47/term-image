@@ -1,0 +1,40 @@
+name: changelog
+
+on:
+  pull_request:
+    # NOTE: If you're reading this, please re-verify that all default `pull_request`
+    # activity types, as noted under
+    # https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request
+    # are listed here.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+concurrency:
+  group: changelog-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read  # Checkout the repository
+
+jobs:
+
+  changelog:
+
+    name: Check that CHANGELOG.md is updated
+    if: github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read  # Required by `gh` to read files changed in a PR
+
+    steps:
+      - name: Check the pull request's changed files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if gh pr view "$PR_NUMBER" --json labels --jq '.labels[].name' | grep -qx "skip-changelog"; then
+            echo "::notice title=Changelog::Skipping CHANGELOG.md update check because this PR (#$PR_NUMBER) has the 'skip-changelog' label"
+          elif ! gh api "repos/$GH_REPO/pulls/$PR_NUMBER/files" --paginate --jq '.[].filename' | grep -qx CHANGELOG.md; then
+            echo "::warning title=Changelog::This PR (#$PR_NUMBER) does not update CHANGELOG.md"
+            exit 1
+          fi

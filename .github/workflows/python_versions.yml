@@ -1,0 +1,63 @@
+name: python-versions
+
+on:
+  workflow_call:
+    inputs:
+      check:
+        description: "Check that all supported Python versions are listed in the project metadata"
+        type: boolean
+    outputs:
+      minimum:
+        description: "Minimum supported Python version (as specified in pyproject.toml)"
+        value: ${{ jobs.versions.outputs.minimum }}
+      latest:
+        description: "Latest stable Python version (as available via uv)"
+        value: ${{ jobs.versions.outputs.latest }}
+      freethreaded:
+        description: "Latest stable free-threaded Python version (as available via uv)"
+        value: ${{ jobs.versions.outputs.freethreaded }}
+      versions:
+        description: "Array of supported Python versions"
+        value: ${{ jobs.versions.outputs.versions }}
+
+permissions:
+  contents: read  # Checkout the repository
+
+env:
+  UV_MANAGED_PYTHON: 1
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+
+  versions:
+
+    name: Determine supported Python versions
+    runs-on: ubuntu-latest
+
+    outputs:
+      minimum: ${{ steps.versions.outputs.minimum }}
+      latest: ${{ steps.versions.outputs.latest }}
+      freethreaded: ${{ steps.versions.outputs.freethreaded }}
+      versions: ${{ steps.versions.outputs.versions }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv and Python (latest)
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          activate-environment: true
+
+      - name: Compute and output supported Python versions
+        id: versions
+        env:
+          CHECK: ${{ inputs.check }}
+        run: |
+          args=()
+          if [[ "$CHECK" == "true" ]]; then args+=(--check); fi
+          .github/scripts/python_versions.py "${args[@]}" | tee -a "$GITHUB_OUTPUT"

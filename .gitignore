@@ -20,6 +20,7 @@ dist/
 downloads/
 eggs/
 .eggs/
+release/
 sdist/
 wheels/
 *.egg-info/

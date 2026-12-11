@@ -1,0 +1,251 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_call:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read  # Checkout the repository
+
+env:
+  UV_MANAGED_PYTHON: 1
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+
+  python-versions:
+
+    name: Determine supported Python versions
+    uses: ./.github/workflows/python_versions.yml
+
+  format:
+
+    needs: python-versions
+
+    name: Check code formatting
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv and Python (${{ needs.python-versions.outputs.latest }})
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          activate-environment: true
+
+      - name: Install the package and formatting dependencies
+        run: make sync-format
+
+      - name: Check code formatting with black
+        run: make check-format
+
+      - name: Check imports formatting with isort
+        run: make check-imports
+
+  lint:
+
+    needs: python-versions
+
+    name: Lint code
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # flake8 parses with the running interpreter, so use the oldest supported version
+      - name: Set up uv and Python (${{ needs.python-versions.outputs.minimum }})
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: ${{ needs.python-versions.outputs.minimum }}
+          activate-environment: true
+
+      - name: Install the package and lint dependencies
+        run: make sync-lint
+
+      - name: Lint code with flake8
+        run: make check-lint
+
+  type-check:
+
+    needs: python-versions
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ${{ fromJSON(needs.python-versions.outputs.versions) }}
+        # TODO: Add `win32` after terminal utilities revamp
+        platform: [linux, darwin]
+
+    name: Type-check code (${{ matrix.python-version }} + ${{ matrix.platform }})
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv and Python (${{ matrix.python-version }})
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+
+      - name: Install the package and type-checking dependencies
+        run: make sync-type
+
+      - name: Type-check with mypy
+        run: mypy --platform ${{ matrix.platform }}
+
+  test:
+
+    needs: python-versions
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ${{ fromJSON(needs.python-versions.outputs.versions) }}
+        include:
+          # Minimum and latest only on the other platforms
+          - os: windows-latest
+            python-version: ${{ needs.python-versions.outputs.minimum }}
+          - os: windows-latest
+            python-version: ${{ needs.python-versions.outputs.latest }}
+          - os: macos-latest
+            python-version: ${{ needs.python-versions.outputs.minimum }}
+          - os: macos-latest
+            python-version: ${{ needs.python-versions.outputs.latest }}
+          # Latest free-threaded build on Linux only
+          - os: ubuntu-latest
+            python-version: ${{ needs.python-versions.outputs.freethreaded }}
+
+    name: Run tests (${{ matrix.os }} + ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    env:
+      COVERAGE_FILE: .coverage.${{ matrix.os }}_${{ matrix.python-version }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv and Python (${{ matrix.python-version }})
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+
+      - name: Install the package and test dependencies
+        run: make sync-test
+
+      - name: Run tests with pytest and produce coverage data
+        run: make test-all-cov
+
+      - name: Store coverage file
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage--${{ matrix.os }}--${{ matrix.python-version }}
+          path: ${{ env.COVERAGE_FILE }}
+          include-hidden-files: true
+
+  coverage:
+
+    needs: test
+
+    name: Coverage
+    runs-on: ubuntu-latest
+    permissions:
+      # Forked `pull_request` runs are downgraded to read-only by GitHub,
+      # so these do not grant write access to untrusted code.
+      pull-requests: write # Publish/update the coverage comment on trusted PRs
+      contents: write # Push the coverage data to the data branch
+
+    concurrency:
+      group: coverage-${{ github.ref }}
+      # Normally, we don't cancel running workflows or jobs on `main`,
+      # but in this case, we don't want de-synced pushes to the data branch,
+      # neither do we need outdated coverage data.
+      cancel-in-progress: true
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Retrieve coverage files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: coverage--*
+          merge-multiple: true
+
+      - name: Publish coverage data  # on push: to data branch, on pull_request: to comment
+        id: coverage_publish
+        uses: py-cov-action/python-coverage-comment-action@5d8df5979747514c914e1c5a12335a7cf9a2745f # v4.1
+        with:
+          GITHUB_TOKEN: ${{ github.token }}
+          MERGE_COVERAGE_FILES: true
+          MINIMUM_GREEN: 85
+          MINIMUM_ORANGE: 75
+
+      - name: Store Pull Request comment to be posted
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.coverage_publish.outputs.COMMENT_FILE_WRITTEN == 'true'
+        with:
+          name: python-coverage-comment-action
+          path: python-coverage-comment-action.txt
+
+  build:
+
+    needs: python-versions
+
+    name: Build and smoke-test package
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv and Python (${{ needs.python-versions.outputs.latest }})
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          activate-environment: true
+
+      - name: Build package
+        run: make build
+
+      - name: Check package metadata
+        run: uvx twine check --strict dist/*
+
+      # TODO: Replace the `python -c` check with a smoke test script, if needed.
+      - name: Smoke test (wheel)
+        run: |
+          uv run --isolated --no-project --with "$(ls dist/*.whl)[all]" \
+            python -c "import term_image.image"
+
+      - name: Smoke test (source distribution)
+        run: |
+          uv run --isolated --no-project --with "$(ls dist/*.tar.gz)[all]" \
+            python -c "import term_image.image"
+
+      - name: Upload the distributions
+        if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error

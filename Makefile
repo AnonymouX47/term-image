@@ -44,7 +44,7 @@ uninstall:
 
 check: check-code
 
-py_files := src/ docs/source/conf.py tests/
+py_files := src/ tests/ docs/source/conf.py .github/scripts/
 
 ## Code Checks
 
