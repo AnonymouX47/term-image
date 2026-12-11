@@ -22,15 +22,9 @@ updates:
     cooldown:
       default-days: 7
     groups:
-      documentation:
-        dependency-type: development
+      minor-and-patch:
         patterns:
-          - "furo"
-          - "sphinx*"
-          - "*doc*"
-      development:
-        dependency-type: development
-      runtime:
-        dependency-type: production
-      security:
-        applies-to: security-updates
+          - "*"
+        update-types:
+          - minor
+          - patch
