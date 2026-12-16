@@ -1,8 +1,5 @@
-sphinx==6.1.2
-furo==2022.12.7
-sphinx-toolbox==3.4.0
-urwid==2.1.2
-
-# `sphinx-toolbox` requires `cachecontrol`, which is incompatible with `urllib3>=2`
-# See https://github.com/ionrock/cachecontrol/issues/292
-urllib3<2
+# Python 3.14+ only (keep in sync with `.readthedocs.yaml`)
+furo==2025.12.19;python_version>="3.14"
+sphinx==9.2.0;python_version>="3.14"
+sphinx-toolbox==4.4.0;python_version>="3.14"
+urwid==5.3.1;python_version>="3.14"
