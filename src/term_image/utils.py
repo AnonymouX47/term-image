@@ -53,6 +53,9 @@ class ClassInstanceMethod(classmethod):
     and when invoked via an instance, behaves like an instance method.
     """
 
+    def __new__(cls, f_owner, f_instance=None):
+        return super().__new__(cls, f_owner)
+
     def __init__(
         self, f_owner: FunctionType, f_instance: Optional[FunctionType] = None
     ):
