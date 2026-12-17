@@ -2,7 +2,6 @@ from setuptools import setup
 
 classifiers = [
     "Environment :: Console",
-    "License :: OSI Approved :: MIT License",
     "Intended Audience :: Developers",
     "Operating System :: POSIX :: Linux",
     "Operating System :: MacOS",
@@ -41,11 +40,13 @@ setup(
     python_requires=">=3.7",
     install_requires=["pillow>=9.1", "requests>=2.23"],
     project_urls={
-        "Changelog": "https://github.com/AnonymouX47/term-image/blob/main/CHANGELOG.md",
+        "Homepage": "https://github.com/AnonymouX47/term-image",
         "Documentation": "https://term-image.readthedocs.io/",
-        "Funding": "https://github.com/AnonymouX47/term-image#donate",
         "Source": "https://github.com/AnonymouX47/term-image",
-        "Tracker": "https://github.com/AnonymouX47/term-image/issues",
+        "Repository": "https://github.com/AnonymouX47/term-image.git",
+        "Issues": "https://github.com/AnonymouX47/term-image/issues",
+        "Changelog": "https://github.com/AnonymouX47/term-image/blob/main/CHANGELOG.md",
+        "Funding": "https://github.com/AnonymouX47/term-image#sponsor-this-project",
     },
     keywords=[
         "image",
