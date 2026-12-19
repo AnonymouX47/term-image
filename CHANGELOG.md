@@ -22,15 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `TermImageUserWarning` warning sub-category ([d710a9e]).
 - `term_image.color` submodule ([#106]).
   - `Color`.
-- Support for Python 3.14 and 3.15 ([#198]).
-- Add support for Ghostty ([#174]) by [**@fcurella**].
 
 ### Changed
 
 - `term_image.utils.get_cell_size()` now returns `term_image.geometry.Size` instances in place of tuples ([#96]).
 - `TermImageWarning` now inherits from `Warning` instead of `UserWarning` ([d710a9e]).
 - Switched to `uv` for package management and `uv_build` for build backend ([#198]).
-- Removed all dependency upper bounds ([#198]).
 - Raised dependency lower bounds ([#198]).
   - Now requires Pillow>=11.
   - Now requires requests>=2.33.
@@ -48,7 +45,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#97]: https://github.com/AnonymouX47/term-image/pull/97
 [#100]: https://github.com/AnonymouX47/term-image/pull/100
 [#106]: https://github.com/AnonymouX47/term-image/pull/106
-[#174]: https://github.com/AnonymouX47/term-image/pull/174
 [#198]: https://github.com/AnonymouX47/term-image/pull/198
 [497d9b7]: https://github.com/AnonymouX47/term-image/commit/497d9b70dd74605e6589b81bea2fcac22efc684b
 [d296a31]: https://github.com/AnonymouX47/term-image/commit/d296a3110882449f6717959400abbc5fa1bd0891
@@ -58,6 +54,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [b790f0e]: https://github.com/AnonymouX47/term-image/commit/b790f0e7c5cd2afd7dafa7c14797136719b9dafb
 [d710a9e]: https://github.com/AnonymouX47/term-image/commit/d710a9e95e149868490f5d38eb3339df68716999
 [2909659]: https://github.com/AnonymouX47/term-image/commit/2909659a74cb9db00eac8cafb5a7a0d207e9917e
+
+
+## [0.7.3] - 2026-12-19
+
+### Added
+
+- Support for Python 3.13+ ([#198]).
+- Support for Ghostty ([#174]) by [**@fcurella**].
+
+### Removed
+
+- Removed all dependency upper bounds ([#198]).
+
+[#174]: https://github.com/AnonymouX47/term-image/pull/174
+[#198]: https://github.com/AnonymouX47/term-image/pull/198
 [**@fcurella**]: https://github.com/fcurella
 
 
