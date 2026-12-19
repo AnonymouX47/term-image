@@ -16,6 +16,11 @@ from ..exceptions import UrwidImageError
 from ..image import BaseImage, ITerm2Image, KittyImage, Size, TextImage
 from ..utils import arg_type_error, get_terminal_name_version, lock_tty, write_tty
 
+try:
+    from urwid.display.raw import Screen as RawScreen  # urwid >= 2.4
+except ImportError:
+    from urwid.raw_display import Screen as RawScreen  # older urwid
+
 # NOTE: Any new "private" attribute of any subclass of an urwid class should be
 # prepended with "_ti" to prevent clashes with names used by urwid itself.
 
@@ -491,7 +496,7 @@ class UrwidImageCanvas(urwid.Canvas):
         return new_pad_side1, trim_image_side1, trim_image_side2, new_pad_side2
 
 
-class UrwidImageScreen(urwid.display.raw.Screen):
+class UrwidImageScreen(RawScreen):
     """A screen that supports drawing images.
 
     It monitors images of some :ref:`graphics-based <graphics-based>` render styles
