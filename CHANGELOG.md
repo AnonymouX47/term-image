@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## [0.7.3] - 2026-12-19
+
+### Added
+
+- Support for Python 3.13+ ([#198]).
+- Support for Ghostty ([#174]) by [**@fcurella**].
+
+### Removed
+
+- Removed all dependency upper bounds ([#198]).
+
+[#174]: https://github.com/AnonymouX47/term-image/pull/174
+[#198]: https://github.com/AnonymouX47/term-image/pull/198
+[**@fcurella**]: https://github.com/fcurella
+
+
 ## [0.7.2] - 2024-06-06
 ### Added
 - indexed-color (256-color) rendering for `BlockImage` ([#109]).
