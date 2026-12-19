@@ -2,7 +2,6 @@ from setuptools import setup
 
 classifiers = [
     "Environment :: Console",
-    "License :: OSI Approved :: MIT License",
     "Intended Audience :: Developers",
     "Operating System :: POSIX :: Linux",
     "Operating System :: MacOS",
@@ -15,6 +14,9 @@ classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Programming Language :: Python :: 3 :: Only",
     "Topic :: Software Development :: Libraries",
     "Topic :: Terminals :: Terminal Emulators/X Terminals",
@@ -26,7 +28,7 @@ with open("README.md", "r") as fp:
 
 setup(
     name="term-image",
-    version="0.7.2",
+    version="0.7.3-dev",
     author="Toluwaleke Ogundipe",
     author_email="anonymoux47@gmail.com",
     url="https://github.com/AnonymouX47/term-image",
@@ -36,13 +38,15 @@ setup(
     license="MIT",
     classifiers=classifiers,
     python_requires=">=3.7",
-    install_requires=["pillow>=9.1,<11", "requests>=2.23,<3"],
+    install_requires=["pillow>=9.1", "requests>=2.23"],
     project_urls={
-        "Changelog": "https://github.com/AnonymouX47/term-image/blob/main/CHANGELOG.md",
+        "Homepage": "https://github.com/AnonymouX47/term-image",
         "Documentation": "https://term-image.readthedocs.io/",
-        "Funding": "https://github.com/AnonymouX47/term-image#donate",
         "Source": "https://github.com/AnonymouX47/term-image",
-        "Tracker": "https://github.com/AnonymouX47/term-image/issues",
+        "Repository": "https://github.com/AnonymouX47/term-image.git",
+        "Issues": "https://github.com/AnonymouX47/term-image/issues",
+        "Changelog": "https://github.com/AnonymouX47/term-image/blob/main/CHANGELOG.md",
+        "Funding": "https://github.com/AnonymouX47/term-image#sponsor-this-project",
     },
     keywords=[
         "image",
