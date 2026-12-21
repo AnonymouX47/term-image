@@ -1874,15 +1874,15 @@ wheels = [
 
 [[package]]
 name = "urwid"
-version = "5.2.1"
+version = "5.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "typing-extensions", marker = "python_full_version < '3.13'" },
     { name = "wcwidth" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/85/eb/ae77bf53333a2c63cc6d321a6fc08fa8a0a4b9cb276042a1e7be8b21a900/urwid-5.2.1.tar.gz", hash = "sha256:7d2d38178e98ae76e1073795fb60ae89979a96d9d036c1cfac2c514f208bc367", size = 705271, upload-time = "2026-11-25T13:00:32.667Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/95/21/c1704362b82fc578bf7782c11a523caf21d25598dc1e05225952a67d8b3c/urwid-5.3.0.tar.gz", hash = "sha256:eaf65aa37236191fa064965b9db5e9f520ef04c53acb89a4980b76d10a6ad23b", size = 913365, upload-time = "2026-12-14T10:51:32.412Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/11/48/1865e325e2a9cb02555c29f8f6419f3e9c62f041d455fc6fe73eaf072e49/urwid-5.2.1-py3-none-any.whl", hash = "sha256:ebf26194392bbd532fae41c60a84d115589853d7ea1ba4e1ec6923b931800667", size = 775091, upload-time = "2026-11-25T13:00:30.77Z" },
+    { url = "https://files.pythonhosted.org/packages/78/d4/6b9cc5463f7e1df09065a5d8e8f0edf59c1f5ebaf284a777ab0534a24c0f/urwid-5.3.0-py3-none-any.whl", hash = "sha256:a665e5a6e2d1652e3b84337a898f5d0f8fbf55c08ef4f36e76f115c414e1b52d", size = 1040426, upload-time = "2026-12-14T10:51:30.89Z" },
 ]
 
 [[package]]
