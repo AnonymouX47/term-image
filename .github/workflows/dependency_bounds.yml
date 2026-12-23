@@ -73,8 +73,11 @@ jobs:
         with:
           activate-environment: true
 
-      - name: Install the package and dependencies (latest versions)
-        run: make sync-all-upgrade
+      - name: Upgrade the lockfile
+        run: make upgrade
+
+      - name: Install the package and test dependencies
+        run: make sync-test
 
       - name: Test with pytest
         run: make test-all

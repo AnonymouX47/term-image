@@ -229,6 +229,7 @@ For a more detailed explanation with examples see the guide at https://cbea.ms/g
 ### Requirements
 
 - [uv](https://docs.astral.sh/uv/)
+- [GNU Make](https://www.gnu.org/software/make/) (optional)
 
 ### Steps
 
@@ -252,12 +253,11 @@ If needed, the command above also does all or some of the following:
 - creates a virtual environment
 - installs the package in *editable* mode
 
-**2.** Activate the virtual environment created/managed by uv (at `.venv` by default).
-
 
 ## Pre-commit Checks and Corrections
 
 See the [Makefile](/Makefile) for the complete (and always up-to-date) list of check and correction targets.
+
 
 ### All Code and Documentation Checks
 
@@ -287,7 +287,7 @@ make check-format
 OR
 
 ```shell
-black --check --diff --color .
+uv run -- black --check --diff --color .
 ```
 
 #### Imports Formatting Check
@@ -299,7 +299,7 @@ make check-imports
 OR
 
 ```shell
-isort --check --diff --color .
+uv run -- isort --check --diff --color .
 ```
 
 #### Code Linting Check
@@ -311,7 +311,7 @@ make check-lint
 OR
 
 ```shell
-flake8 .
+uv run -- flake8 .
 ```
 
 #### Type Check
@@ -323,7 +323,7 @@ make check-type
 OR
 
 ```shell
-mypy
+uv run -- mypy
 ```
 
 
@@ -340,7 +340,7 @@ make format
 OR
 
 ```shell
-black .
+uv run -- black .
 ```
 
 #### Imports Formatting Correction
@@ -352,7 +352,7 @@ make imports
 OR
 
 ```shell
-isort .
+uv run -- isort .
 ```
 
 #### Code Linting Correction
@@ -391,15 +391,21 @@ make test-all
 OR
 
 ```shell
-pytest tests
+uv run -- pytest tests
 ```
 
 ### Run non-URL-related tests
 
-*This excludes tests involving **URL-sourced** images to help speed up the process and to eliminate the need for internet connection.*
+_This excludes tests involving **URL-sourced** images to help speed up the process and to eliminate the need for internet connection._
 
 ```shell
 make test
+```
+
+OR
+
+```shell
+uv run -- pytest --ignore tests/test_image/test_url.py
 ```
 
 ### Run URL-related tests
@@ -411,7 +417,7 @@ make test-url
 OR
 
 ```shell
-pytest tests/test_image/test_url.py
+uv run -- pytest tests/test_image/test_url.py
 ```
 
 ### Run render-style-specific tests
@@ -423,7 +429,7 @@ make test-<style>
 OR
 
 ```shell
-pytest tests/test_image/test_<style>.py
+uv run -- pytest tests/test_image/test_<style>.py
 ```
 
 where *<style>* is the name of the render style, in **lowercase** e.g *iterm2*, *kitty*.
@@ -445,6 +451,12 @@ make test-graphics
 
 ```shell
 make docs
+```
+
+OR
+
+```shell
+cd docs && uv run -- make html
 ```
 
 

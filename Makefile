@@ -3,36 +3,28 @@
 _: check test
 
 
+# General
+
+uvr = uv run --group=$(1) --
+
+
 # Development Environment Setup/Update
 
 # # Install/Update Package and Dependencies
 
+uv_sync := uv sync --locked --all-extras
+
 sync:
-	uv sync --locked --all-extras
+	$(uv_sync)
+
+sync-%:
+	$(uv_sync) --group=$*
 
 sync-all:
-	uv sync --locked --all-extras --all-groups
+	$(uv_sync) --all-groups
 
-sync-all-upgrade:
-	uv sync --all-extras --all-groups --upgrade
-
-sync-dev:
-	uv sync --locked --all-extras --group=dev
-
-sync-docs:
-	uv sync --locked --all-extras --group=docs
-
-sync-format:
-	uv sync --locked --all-extras --group=format
-
-sync-lint:
-	uv sync --locked --all-extras --group=lint
-
-sync-test:
-	uv sync --locked --all-extras --group=test
-
-sync-type:
-	uv sync --locked --all-extras --group=type
+upgrade:
+	uv lock --upgrade
 
 # # Uninstall Package
 
@@ -51,24 +43,24 @@ py_files := src/ tests/ docs/source/conf.py .github/scripts/
 check-code: check-format check-imports check-lint check-type
 
 check-format:
-	black --check --diff --color $(py_files) && echo
+	$(call uvr,format) black --check --diff --color $(py_files) && echo
 
 check-imports:
-	isort --check --diff --color $(py_files) && echo
+	$(call uvr,format) isort --check --diff --color $(py_files) && echo
 
 check-lint:
-	flake8 $(py_files) && echo
+	$(call uvr,lint) flake8 $(py_files) && echo
 
 check-type:
-	mypy && echo
+	$(call uvr,type) mypy && echo
 
 ## Code Corrections
 
 format:
-	black $(py_files)
+	$(call uvr,format) black $(py_files)
 
 imports:
-	isort $(py_files)
+	$(call uvr,format) isort $(py_files)
 
 
 # Tests
@@ -113,25 +105,25 @@ test-render test-render-iterator \
 test-image test-base test-text test-graphics test-block test-kitty test-iterm2 test-url test-others test-iterator \
 test-widget test-widget-urwid test-widget-urwid-main test-widget-urwid-screen \
 test test-all:
-	pytest $($@)
+	$(call uvr,test) pytest $($@)
 
 test-cov:
-	pytest --cov --cov-append --cov-report=term --cov-report=html $(test)
+	$(call uvr,test) pytest --cov --cov-append --cov-report=term --cov-report=html $(test)
 
 test-all-cov:
-	pytest --cov --cov-report=term --cov-report=html $(test-all)
+	$(call uvr,test) pytest --cov --cov-report=term --cov-report=html $(test-all)
 
 test-%-cov:
-	pytest --cov --cov-append --cov-report=term --cov-report=html $(test-$*)
+	$(call uvr,test) pytest --cov --cov-append --cov-report=term --cov-report=html $(test-$*)
 
 
 # Building the Docs
 
 docs:
-	cd docs/ && make html
+	cd docs && $(call uvr,docs) make html
 
 clean-docs:
-	cd docs/ && make clean
+	cd docs && $(call uvr,docs) make clean
 
 
 # Packaging
