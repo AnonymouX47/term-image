@@ -43,6 +43,7 @@ jobs:
       - name: Set up uv and Python (${{ needs.python-versions.outputs.latest }})
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          python-version: ${{ needs.python-versions.outputs.latest }}
           activate-environment: true
 
       - name: Install the package and formatting dependencies
@@ -223,6 +224,7 @@ jobs:
       - name: Set up uv and Python (${{ needs.python-versions.outputs.latest }})
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          python-version: ${{ needs.python-versions.outputs.latest }}
           activate-environment: true
 
       - name: Build package
