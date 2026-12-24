@@ -1,0 +1,77 @@
+name: update-lockfile
+
+on:
+  schedule:
+    - cron: "0 12 * * 1"  # Mondays, 12:00 UTC (Dependabot runs at 09:00 UTC)
+  workflow_dispatch:
+
+concurrency:
+  group: update_lockfile
+  cancel-in-progress: false
+
+permissions:
+  contents: read  # Checkout the repository
+
+env:
+  BRANCH: deps/update-lockfile
+  TITLE: "deps: Update uv.lock"
+
+jobs:
+
+  update:
+
+    name: Update uv.lock
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Update the lockfile
+        shell: bash  # Enables pipefail
+        run: make upgrade 2>&1 | tee "$RUNNER_TEMP/lock.log"
+
+      - name: Push the branch, then open or update the PR
+        env:
+          GH_TOKEN: ${{ secrets.LOCKFILE_UPDATE_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          # Keep only dependency changes, as list items
+          changes=$(sed -nE '/^(Updated|Added|Removed) /s/^/- /p' "$RUNNER_TEMP/lock.log")
+
+          open_prs=$(gh pr list --head "$BRANCH" --state open --json number --jq length)
+
+          if [ -z "$changes" ]; then
+            echo "The lockfile is already up to date."
+            if [ "$open_prs" -gt 0 ]; then
+              gh pr close "$BRANCH" --delete-branch \
+                --comment "The lockfile on main is already up to date."
+            fi
+            exit 0
+          fi
+
+          printf '%s\n' "$changes" > "$RUNNER_TEMP/body.md"
+          { echo "$TITLE"; echo; cat "$RUNNER_TEMP/body.md"; } > "$RUNNER_TEMP/message.txt"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git switch -C "$BRANCH"
+          git add uv.lock
+          git commit -F "$RUNNER_TEMP/message.txt"
+
+          gh auth setup-git
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+
+          if [ "$open_prs" -eq 0 ]; then
+            gh pr create --head "$BRANCH" --base main \
+              --title "$TITLE" --body-file "$RUNNER_TEMP/body.md" \
+              --label dependencies --label skip-changelog
+          else
+            gh pr edit "$BRANCH" --body-file "$RUNNER_TEMP/body.md"
+          fi
