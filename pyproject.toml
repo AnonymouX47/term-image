@@ -148,3 +148,7 @@ filterwarnings = [
     "error",
     "ignore:.+in a terminal:UserWarning:term_image.utils",
 ]
+
+[tool.uv]
+default-groups = []
+exclude-newer = "7 days"

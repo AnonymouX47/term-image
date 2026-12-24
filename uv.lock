@@ -9,6 +9,10 @@ resolution-markers = [
     "python_full_version < '3.11.5'",
 ]
 
+[options]
+exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
+exclude-newer-span = "P7D"
+
 [[package]]
 name = "accessible-pygments"
 version = "0.0.5"
@@ -1756,6 +1760,7 @@ wheels = [
 name = "term-image"
 version = "0.8.0.dev0"
 source = { editable = "." }
+default-groups = []
 dependencies = [
     { name = "pillow" },
     { name = "requests" },

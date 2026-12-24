@@ -8,7 +8,7 @@ _: check test
 # # Install/Update Package and Dependencies
 
 sync:
-	uv sync --locked --all-extras --no-default-groups
+	uv sync --locked --all-extras
 
 sync-all:
 	uv sync --locked --all-extras --all-groups
@@ -17,22 +17,22 @@ sync-all-upgrade:
 	uv sync --all-extras --all-groups --upgrade
 
 sync-dev:
-	uv sync --locked --all-extras --no-default-groups --group=dev
+	uv sync --locked --all-extras --group=dev
 
 sync-docs:
-	uv sync --locked --all-extras --no-default-groups --group=docs
+	uv sync --locked --all-extras --group=docs
 
 sync-format:
-	uv sync --locked --all-extras --no-default-groups --group=format
+	uv sync --locked --all-extras --group=format
 
 sync-lint:
-	uv sync --locked --all-extras --no-default-groups --group=lint
+	uv sync --locked --all-extras --group=lint
 
 sync-test:
-	uv sync --locked --all-extras --no-default-groups --group=test
+	uv sync --locked --all-extras --group=test
 
 sync-type:
-	uv sync --locked --all-extras --no-default-groups --group=type
+	uv sync --locked --all-extras --group=type
 
 # # Uninstall Package
 
