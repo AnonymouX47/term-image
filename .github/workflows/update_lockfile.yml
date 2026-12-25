@@ -15,6 +15,7 @@ permissions:
 env:
   BRANCH: deps/update-lockfile
   TITLE: "deps: Update uv.lock"
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
 jobs:
 
@@ -55,7 +56,10 @@ jobs:
             exit 0
           fi
 
-          printf '%s\n' "$changes" > "$RUNNER_TEMP/body.md"
+          {
+            printf '%s\n' "$changes"
+            printf '\nWorkflow run: %s\n' "$RUN_URL"
+          } > "$RUNNER_TEMP/body.md"
           { echo "$TITLE"; echo; cat "$RUNNER_TEMP/body.md"; } > "$RUNNER_TEMP/message.txt"
 
           git config user.name "github-actions[bot]"
